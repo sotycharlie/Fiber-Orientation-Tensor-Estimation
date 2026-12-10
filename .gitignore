@@ -1,0 +1,18 @@
+# Python environment
+fiber_env/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Local dataset
+Fiber dataBase/
+
+# Generated results
+outputs/
+outputs_images_try_full/
+
+# Local editor and operating-system files
+.vscode/
+.DS_Store
+Thumbs.db
