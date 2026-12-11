@@ -1,0 +1,6 @@
+estimator,n,inplane_err_mean,inplane_err_std,inplane_err_median,err_3comp_mean,gt_a_zz_mean
+ellipse,55092.0,0.0204,0.0455,0.0081,0.0708,0.282
+ellipse_3d,55092.0,0.017,0.0403,0.0065,0.0427,0.282
+moments,55092.0,0.021,0.0448,0.0087,0.0702,0.282
+moments_3d,55092.0,0.0169,0.039,0.007,0.0508,0.282
+structure_tensor,55092.0,0.0433,0.0414,0.0255,0.0788,0.282

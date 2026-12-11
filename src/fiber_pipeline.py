@@ -27,15 +27,16 @@ WORKERS = default_workers()
 GAUSSIAN_SIGMAS = [5, 10, 20, 40, 80]
 SPECKLE_VARIANCES = [0.01, 0.05, 0.1, 0.3]
 BLUR_KERNELS = [3, 5, 7, 11]
-HEAVY_NOISE_SIGMA = 40                   # sigma/variance at or above this = "noise_heavy"
+# sigma/variance at or above this = "noise_heavy"
+HEAVY_NOISE_SIGMA = 40                  
 HEAVY_SPECKLE_VAR = 0.3
-ILLUMINATION_STRENGTHS = [0.3, 0.6]     # fraction of brightness lost across the width
-MORPH_KERNELS = [3, 5]                  # binarization error (mask erosion/dilation)
+# fraction of brightness lost across the width
+ILLUMINATION_STRENGTHS = [0.3, 0.6]
+# binarization error (mask erosion/dilation)     
+MORPH_KERNELS = [3, 5]                  
 
-# px^2. Fibers standing perpendicular to the image appear as small circles
-# (~pi*6^2 = 113 px^2), so 150 deleted them. 50 keeps them but still rejects specks.
 MIN_COMPONENT_AREA = 50
-MATCH_DISTANCE = 20.0                   # px, centroid matching to reference fibers
+MATCH_DISTANCE = 20.0                   
 
 # Dataset convention (verified from the per-fiber CSV columns):
 #   a_xx = OUT-OF-PLANE share  = mean(sin^2 beta)           (beta = tilt out of the image)
@@ -44,7 +45,7 @@ MATCH_DISTANCE = 20.0                   # px, centroid matching to reference fib
 # theta = in-plane angle of the fiber measured from the image x-axis.
 
 
-# -------------------- DATASET READING --------------------
+#  DATASET READING 
 
 def find_image_csv_pairs(image_dir):
     """Sorted stems that have both <stem>.jpg and <stem>.csv in image_dir."""
@@ -68,7 +69,7 @@ def read_ground_truth(csv_path):
     return float(row["a_xx"]), float(row["a_yy"]), float(row["a_zz"]), int(len(data))
 
 
-# -------------------- SEGMENTATION --------------------
+# SEGMENTATION 
 
 def segment_fibers(gray):
     """Otsu threshold, polarity from image border, light morphological opening."""
@@ -82,7 +83,7 @@ def segment_fibers(gray):
     return cv2.morphologyEx(binary, cv2.MORPH_OPEN, kernel)
 
 
-# -------------------- DEGRADATIONS (RQ2) --------------------
+# DEGRADATIONS (RQ2) 
 
 def make_conditions(gray, seed):
     """Return list of (condition_name, family, degraded_image)."""
@@ -112,7 +113,7 @@ def make_conditions(gray, seed):
         ill = np.clip(g * (1.0 - s * ramp), 0, 255).astype(np.uint8)
         out.append((f"illumination_{s}", "illumination", ill))
 
-    # Binarization error: erode/dilate the *foreground mask* (polarity independent)
+    # Binarization error
     base_mask = segment_fibers(gray)
     for k in MORPH_KERNELS:
         se = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))
@@ -121,18 +122,18 @@ def make_conditions(gray, seed):
     return out
 
 
-# -------------------- PREPROCESSING (RQ3 recovery) --------------------
+# PREPROCESSING (RQ3 recovery) 
 
 def preprocess(img, family):
     """Targeted correction matched to each degradation family."""
-    if family == "noise":                      # gentle: fibers are only ~5 px wide
+    if family == "noise":                      
         return cv2.medianBlur(img, 3)
     if family == "noise_heavy":
         return cv2.medianBlur(img, 5)
-    if family == "blur":                       # unsharp mask
+    if family == "blur":                       
         soft = cv2.GaussianBlur(img, (0, 0), 2)
         return cv2.addWeighted(img, 2.5, soft, -1.5, 0)
-    if family == "illumination":               # flat-field correction
+    if family == "illumination":               
         bg = cv2.GaussianBlur(img.astype(np.float32), (0, 0), 60) + 1.0
         flat = img.astype(np.float32) / bg
         return cv2.normalize(flat, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
@@ -150,7 +151,7 @@ def postprocess_binary(binary, condition):
     return binary
 
 
-# -------------------- ORIENTATION ESTIMATORS (RQ1) --------------------
+# ORIENTATION ESTIMATORS (RQ1) 
 
 def moments_estimator(binary):
     """Connected components + second central moments. Returns (angles, centroids)."""
@@ -228,7 +229,7 @@ def tensor_from_angles_3d(angles, ratios):
             float(np.mean(cos2_beta * np.sin(r) ** 2)))
 
 
-# -------------------- METRICS (RQ3 stage-level) --------------------
+# METRICS (RQ3 stage-level) 
 
 def iou(a, b):
     a, b = a > 0, b > 0
@@ -263,7 +264,7 @@ def tensor_errors(pxx, pyy, gt, pzz=0.0):
     return err_ip, err3
 
 
-# -------------------- PER-IMAGE PROCESSING --------------------
+# PER-IMAGE PROCESSING 
 
 def run_pipeline(img, family, condition, variant):
     """Returns binary mask and the structure-tensor input image."""
@@ -285,7 +286,7 @@ def process_one_image(filename):
         if gray is None:
             raise ValueError("OpenCV could not read the image.")
 
-        # Reference = clean segmentation + clean moments angles (for stage metrics)
+        
         ref_binary = segment_fibers(gray)
         ref_angles, ref_centers, _ = moments_estimator(ref_binary)
 
@@ -331,14 +332,14 @@ def process_one_image(filename):
         return [{"filename": filename, "condition": "ERROR", "error_message": str(exc)}]
 
 
-# -------------------- RUN MODES (streaming: low memory) --------------------
+# RUN MODES 
 
 COLUMNS = ["filename", "condition", "family", "variant", "estimator", "gt_fiber_count",
            "n_fibers_detected", "detect_ratio", "seg_iou_vs_clean", "angle_mae_deg",
            "match_rate", "gt_a_xx", "gt_a_yy", "gt_a_zz", "pred_a_xx", "pred_a_yy",
            "pred_a_zz", "err_inplane", "err_3component", "error_message"]
-FLUSH_EVERY = 50          # images per write
-CHUNK_ROWS = 1_000_000    # rows per chunk when summarizing
+FLUSH_EVERY = 50          
+CHUNK_ROWS = 1_000_000    
 
 
 def _init_worker(image_dir):
@@ -346,7 +347,7 @@ def _init_worker(image_dir):
     Windows (and macOS) workers are started fresh and would not see a global set in main()."""
     global IMAGE_DIR
     IMAGE_DIR = Path(image_dir)
-    cv2.setNumThreads(1)      # 1 OpenCV thread per worker: avoids oversubscription on many cores
+    cv2.setNumThreads(1)      
 
 
 def run_images(image_names, output_file, image_dir, workers, resume=False):
@@ -400,7 +401,7 @@ def run_images(image_names, output_file, image_dir, workers, resume=False):
     summarize(out_path)
 
 
-# -------------------- SUMMARY TABLES (chunked, report-ready) --------------------
+# SUMMARY TABLES
 
 def _acc_add(acc, new):
     return new if acc is None else acc.add(new, fill_value=0)
@@ -476,7 +477,7 @@ def summarize(csv_path):
     print(f"\nSummary CSVs written to {out.resolve()}")
 
 
-# -------------------- MAIN --------------------
+
 
 def main():
     global OUTPUT_DIR, CHUNK_ROWS

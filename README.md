@@ -23,9 +23,9 @@ Fiber-Orientation-Tensor-Estimation/
 │   ├── check_gt.py
 │   └── make_plots.py
 ├── Fiber dataBase/
-│   └── images_try/       # Downloaded dataset; not tracked by Git
-├── output/               # Generated experiment results
-│   └── plots/            # Generated figures
+│   └── images_try/       
+├── output/               
+│   └── plots/           
 ├── README.md
 ├── requirements.txt
 └── .gitignore

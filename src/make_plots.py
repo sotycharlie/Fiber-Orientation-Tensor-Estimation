@@ -1,8 +1,3 @@
-"""
-Make report figures from the summary CSVs written by src/fiber_pipeline.py.
-Run:  python src/make_plots.py [folder]   (default folder: outputs; needs: pip install matplotlib)
-Reads  <folder>/summary_*.csv   Writes  <folder>/plots/*.png
-"""
 import re
 import sys
 from pathlib import Path
@@ -43,7 +38,7 @@ def family_series(df, pattern):
     return rows
 
 
-# ---------- Fig 1: RQ1 clean accuracy ----------
+# Fig 1: RQ1 clean accuracy 
 rq1 = pd.read_csv(RES / "summary_RQ1_clean.csv", index_col=0).reindex(EST_ORDER)
 fig, ax = plt.subplots(1, 2, figsize=(10, 3.8))
 for a, col, title in zip(ax, ["inplane_err_mean", "err_3comp_mean"],
@@ -60,7 +55,7 @@ fig.tight_layout()
 fig.savefig(OUT / "fig1_RQ1_clean_accuracy.png")
 plt.close(fig)
 
-# ---------- Fig 2: RQ2 error vs degradation level ----------
+# Fig 2: RQ2 error vs degradation level
 rq2 = pd.read_csv(RES / "summary_RQ2_degradation_3comp.csv", index_col=0)
 fig, axes = plt.subplots(2, 3, figsize=(13, 7), sharey=True)
 for a, (title, pat, xl) in zip(axes.ravel(), FAMILIES):
@@ -83,7 +78,7 @@ fig.tight_layout()
 fig.savefig(OUT / "fig2_RQ2_degradation_curves.png")
 plt.close(fig)
 
-# ---------- Fig 3: RQ3 stages - segmentation vs tensor ----------
+# Fig 3: RQ3 stages - segmentation vs tensor 
 st = pd.read_csv(RES / "summary_RQ3_stages.csv", index_col=0)
 fig, ax = plt.subplots(1, 2, figsize=(12, 4.8))
 colors = {"gaussian": "#1f77b4", "speckle": "#ff7f0e", "motion": "#2ca02c",
@@ -121,7 +116,7 @@ fig.tight_layout()
 fig.savefig(OUT / "fig3_RQ3_stage_analysis.png")
 plt.close(fig)
 
-# ---------- Fig 4: RQ3b preprocessing recovery ----------
+#  Fig 4: RQ3b preprocessing recovery 
 rec = pd.read_csv(RES / "summary_RQ3_recovery.csv", index_col=0)
 rec = rec.sort_values("degradation_cost", ascending=False)
 fig, ax = plt.subplots(figsize=(11, 5))

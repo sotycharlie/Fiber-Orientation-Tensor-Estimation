@@ -1,7 +1,6 @@
 """
-This file is how the axis convention used in fiber_pipeline.py was established:
-  a_yy matched exactly and a_xx / a_zz were swapped relative to a naive assumption, i.e.
-  a_xx = out-of-plane share, a_yy / a_zz = in-plane shares.
+This file is how the axis convention used in fiber_pipeline.py 
+a_yy matched exactly and a_xx / a_zz were swapped relative to a naive assumption
 """
 import argparse
 from pathlib import Path
@@ -61,9 +60,9 @@ rows = [(float(np.nanmean(np.array(errs[str(h)]), axis=0).mean()), h,
 for tot, h, e in sorted(rows, key=lambda r: r[0]):
     print(f"swap={h['swap']!s:5} weight={h['w']:18} mean_abs_diff={tot:.5f}   "
           f"(xx={e[0]:.4f} yy={e[1]:.4f} zz={e[2]:.4f})")
-print("\nNote: in the real dataset the best row has yy ~ 0 but xx and zz off by the SAME amount.\n"
+print("\n In the real dataset the best row has yy ~ 0 but xx and zz off by the SAME amount.\n"
       "That pattern means stored a_xx = out-of-plane share and stored a_zz = in-plane share\n"
       "(x and z swapped relative to this script's first guess); fiber_pipeline.py uses that mapping.")
 
-print("\n--- Visibility of fibers in the image (averages over files) ---")
+print("\n  Visibility of fibers in the image")
 print(pd.DataFrame(stats).mean().round(3).to_string())
