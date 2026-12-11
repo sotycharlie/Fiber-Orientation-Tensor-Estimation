@@ -18,25 +18,93 @@ The project addresses three research questions:
 
 ## 3. Dataset
 
-The project uses a synthetic fiber micrograph dataset containing approximately 55,092 image and corresponding CSV pairs.
+This project uses a synthetic fiber micrograph dataset containing approximately 55,092 images and their corresponding CSV annotation files.
 
-The dataset provides per-fiber information and stored ground-truth orientation tensor components. The CSV files contain information used by the pipeline, including fiber geometry and orientation measurements.
+The dataset provides per-fiber geometric information and stored ground-truth orientation tensor components.
 
-The original dataset is not included in this repository because of its size.
+**The original dataset is not included in this GitHub repository because of its size. Users must download it separately before running the complete experiment.**
 
-### Dataset access and preparation
+### 3.1 Dataset Download
 
-1. Obtain the dataset from the source or location provided with the project.
-2. Place the image files and their corresponding CSV files in the expected dataset directories.
-3. Ensure that each image has its corresponding CSV file.
-4. Check that the CSV files contain the required per-fiber information.
+The dataset is publicly available through Zenodo:
 
-The ground-truth checking script expects columns including `phi`, `beta_deg`, `ellipse_area`, `intersection_area`, `a`, and `b`.
+**Dataset:** [Intelligent Manufacturing: A Fully Annotated Synthetic Dataset for Fiber Orientation Estimation](https://doi.org/10.5281/zenodo.17856003)
+
+To obtain the dataset:
+
+1. Open the [Zenodo dataset page](https://doi.org/10.5281/zenodo.17856003).
+2. Download the dataset files provided on the page.
+3. Extract the downloaded archive to a location on your computer.
+4. Locate the folder containing the synthetic micrographs and their corresponding CSV annotation files.
+
+### 3.2 Connecting the Dataset to the Project
+
+After downloading and extracting the dataset, copy or move the required image and CSV files into the project's expected dataset directory.
+
+The expected directory structure is:
+
+```text
+Fiber-Orientation-Tensor-Estimation/
+│
+├── Fiber dataBase/
+│   └── images_try/
+│       ├── image_001.png
+│       ├── image_001.csv
+│       ├── image_002.png
+│       ├── image_002.csv
+│       └── ...
+│
+├── src/
+├── README.md
+└── requirements.txt
+```
+
+The filenames above are illustrative. Preserve the actual filenames and image-to-CSV pairing supplied by the dataset.
+
+### Example: Connecting the Dataset on Windows
+
+For example, suppose the project has been cloned into:
+
+```text
+C:\Users\YourName\Downloads\Fiber-Orientation-Tensor-Estimation
+```
+
+After downloading and extracting the dataset, suppose its files are located in:
+
+```text
+C:\Users\YourName\Downloads\FiberDataset
+```
+
+Copy the dataset files into:
+
+```text
+C:\Users\YourName\Downloads\Fiber-Orientation-Tensor-Estimation\Fiber dataBase\images_try
+```
+
+If the `Fiber dataBase` and `images_try` folders do not exist, create them.
+
+You can also create the folders using PowerShell from the project root:
+
+```powershell
+New-Item -ItemType Directory -Force -Path "Fiber dataBase\images_try"
+```
+
+Then copy the extracted image and CSV files into `images_try`.
+
+**Important dataset preparation notes:**
+
+- Keep each image paired with its corresponding CSV annotation file.
+- Preserve the original filenames unless the corresponding references in the scripts are also updated.
+- Ensure the dataset is placed in the directory expected by the processing script.
+- Do not upload the complete dataset to this GitHub repository.
+- The ground-truth checking script expects CSV columns including `phi`, `beta_deg`, `ellipse_area`, `intersection_area`, `a`, and `b`.
 
 ## 4. Repository Structure
 
+The repository contains the source code, documentation and dependency list.
+
 ```text
-Fiber-Orientation-Tensor-Estimation-/
+Fiber-Orientation-Tensor-Estimation/
 │
 ├── src/
 │   ├── fiber_pipeline.py
@@ -44,18 +112,21 @@ Fiber-Orientation-Tensor-Estimation-/
 │   └── make_plots.py
 │
 ├── Fiber dataBase/
-│   └── images_try/          # Local dataset; not committed
+│   └── images_try/              
 │
-├── outputs_images_try_full/ # Generated full-run summaries; local
+├── outputs_images_try_full/    
+│   └── plots/
 │
 ├── README.md
 ├── requirements.txt
 └── .gitignore
 ```
 
-The repository may contain additional supporting folders or files. The dataset and generated outputs shown above are examples of local project folders and are not necessarily committed to GitHub.
+The dataset and generated output folders are local project folders. They are not included in the GitHub repository by default.
 
 ## 5. Software Requirements
+
+The project requires:
 
 - Python 3
 - NumPy
@@ -63,7 +134,7 @@ The repository may contain additional supporting folders or files. The dataset a
 - OpenCV
 - Matplotlib
 
-Install the required packages using:
+Install the required Python packages using:
 
 ```bash
 pip install -r requirements.txt
@@ -71,7 +142,9 @@ pip install -r requirements.txt
 
 ## 6. Environment Setup
 
-Clone the repository:
+### Step 1: Clone the Repository
+
+Open a terminal and run:
 
 ```bash
 git clone https://github.com/sotycharlie/Fiber-Orientation-Tensor-Estimation.git
@@ -80,32 +153,50 @@ git clone https://github.com/sotycharlie/Fiber-Orientation-Tensor-Estimation.git
 Move into the project directory:
 
 ```bash
-cd Fiber-Orientation-Tensor-Estimation-
+cd Fiber-Orientation-Tensor-Estimation
 ```
 
-Create a virtual environment:
+### Step 2: Create a Virtual Environment
 
 ```bash
 python -m venv fiber_env
 ```
 
-Activate it on Windows PowerShell:
+### Step 3: Activate the Environment
+
+For Windows PowerShell:
 
 ```powershell
 .\fiber_env\Scripts\Activate.ps1
 ```
 
-Install the dependencies:
+For macOS or Linux:
+
+```bash
+source fiber_env/bin/activate
+```
+
+### Step 4: Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
+### Step 5: Download and Connect the Dataset
+
+Follow the instructions in Section 3. Download the dataset from Zenodo and place the extracted image and CSV files in:
+
+```text
+Fiber dataBase/images_try/
+```
+
+Once the dataset is in the correct location, the project is ready for processing.
+
 ## 7. Running the Project
 
-The project contains three main scripts.
+The project contains three main Python scripts.
 
-### Step 1: Run the image-processing pipeline
+### Step 1: Run the Image-Processing Pipeline
 
 The main processing script is:
 
@@ -113,9 +204,13 @@ The main processing script is:
 python src/fiber_pipeline.py
 ```
 
-Before running, check the script's supported arguments and dataset path settings. If command-line arguments are required, use the options shown by the script.
+This script performs the image-processing and fiber orientation tensor estimation workflow.
 
-### Step 2: Check the ground-truth tensor convention
+The dataset must be downloaded and placed in the expected location before running the pipeline.
+
+If your local script uses additional command-line arguments or a different dataset path, follow the options and settings defined in `fiber_pipeline.py`.
+
+### Step 2: Check the Ground-Truth Tensor Convention
 
 The ground-truth checking script compares calculated orientation tensor values with the stored tensor components.
 
@@ -125,27 +220,33 @@ Example:
 python src/check_gt.py --data-dir "Fiber dataBase\images_try" --n 300
 ```
 
-The `--n` argument specifies the number of CSV files to check. Increase it to check the full dataset when appropriate.
+The `--n` argument specifies the number of CSV files to check.
 
-### Step 3: Generate the report figures
+To check the full dataset:
 
-To generate plots from the full-dataset summary files:
+```powershell
+python src/check_gt.py --data-dir "Fiber dataBase\images_try" --n 55092
+```
+
+### Step 3: Generate the Report Figures
+
+After the processing pipeline has generated the summary CSV files, generate the figures using:
 
 ```bash
 python src/make_plots.py outputs_images_try_full
 ```
 
-The script reads the summary CSV files from the specified results folder and saves the figures in its `plots` subfolder.
+The plotting script reads the summary CSV files from the specified results directory and saves the generated figures in its `plots` subfolder.
 
 ## 8. Inputs and Outputs
 
 ### Inputs
 
 - Synthetic fiber micrographs.
-- Corresponding per-fiber CSV files.
+- Corresponding per-fiber CSV annotation files.
 - Stored ground-truth orientation tensor components.
 
-### Outputs
+### Summary Outputs
 
 The pipeline produces summary results for the research questions, including:
 
@@ -154,6 +255,8 @@ The pipeline produces summary results for the research questions, including:
 - `summary_RQ2_degradation_3comp.csv`
 - `summary_RQ3_stages.csv`
 - `summary_RQ3_recovery.csv`
+
+### Generated Figures
 
 The plotting script generates four figures:
 
@@ -174,10 +277,16 @@ These figures summarize estimator accuracy, degradation effects, processing-stag
 - Results may vary if different dataset versions, parameters, or software dependencies are used.
 
 ## 10. Citation
-Dataset: C. García-Gascón, J. Bas-Bolufer, P. Castelló-Pedrero and J. A. García-Manrique,
-"Intelligent Manufacturing: A Fully Annotated Synthetic Dataset for Fiber Orientation
-Estimation", *Scientific Data* 13, 1166 (2026), doi:10.1038/s41597-026-07439-1; data at Zenodo,
-doi:10.5281/zenodo.17856003 (CC BY 4.0).
+
+Dataset:
+
+C. García-Gascón, J. Bas-Bolufer, P. Castelló-Pedrero and J. A. García-Manrique, "Intelligent Manufacturing: A Fully Annotated Synthetic Dataset for Fiber Orientation Estimation", *Scientific Data* 13, 1166 (2026).
+
+https://doi.org/10.1038/s41597-026-07439-1
+
+Dataset repository: https://doi.org/10.5281/zenodo.17856003
+
+License: CC BY 4.0.
 
 ## 11. Author and Acknowledgements
 
@@ -186,4 +295,3 @@ doi:10.5281/zenodo.17856003 (CC BY 4.0).
 **Course:** Digital Image Processing
 
 This project was completed as part of the Digital Image Processing course project.
-
