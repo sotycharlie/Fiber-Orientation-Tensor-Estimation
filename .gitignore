@@ -9,8 +9,7 @@ __pycache__/
 Fiber dataBase/
 
 # Generated results
-outputs/
-outputs_images_try_full/
+output/
 
 # Local editor and operating-system files
 .vscode/
